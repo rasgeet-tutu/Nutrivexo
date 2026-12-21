@@ -5,7 +5,7 @@ const REQUEST_TIMEOUT_MS = 15000;
 // Facts is run by the same nonprofit (openfoodfacts.org) on the same
 // "Product Opener" platform, just a different database of products, so it
 // asks for the same kind of identification.
-const USER_AGENT = 'Nutrivexo/1.0 (Android; +https://github.com/Gopik11/nutrivexo)';
+const USER_AGENT = 'Nutrivexo/1.0 (Android; +https://github.com/rasgeet-tutu/Nutrivexo)';
 
 export interface ObfLookupResult {
   found: boolean;
