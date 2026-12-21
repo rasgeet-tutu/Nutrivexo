@@ -29,7 +29,7 @@ export function extractIngredientsSection(rawText: string): string {
  */
 export function extractPrecautionaryStatements(rawText: string): string[] {
   const statements: string[] = [];
-  const pattern = /\\b(?:may contain(?: traces of)?|may be present|made in a facility that also processes|processed in a facility that also handles)\\s+([^.;\\n]+)/gi;
+  const pattern = /\b(?:may contain(?: traces of)?|may be present|made in a facility that also processes|processed in a facility that also handles)\s+([^.;\n]+)/gi;
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(rawText)) !== null) {
     const value = normalize(match[1]);
@@ -45,10 +45,14 @@ export function extractPrecautionaryStatements(rawText: string): string[] {
  */
 export function tokenizeIngredientList(rawText: string): string[] {
   const ingredientsOnly = extractIngredientsSection(rawText);
-  const withoutHeader = ingredientsOnly.replace(/ingredients\s*:?/i, '');
+  const withoutPrecautionary = ingredientsOnly.replace(
+    /\b(?:may contain(?: traces of)?|may be present|made in a facility that also processes|processed in a facility that also handles)\s+[^.;\n]+/gi,
+    ' '
+  );
+  const withoutHeader = withoutPrecautionary.replace(/ingredients\s*:?/i, '');
   const flattened = withoutHeader.replace(/[()]/g, ',');
   const tokens = flattened
-    .split(/[,;\n]|\bcontains\b/i)
+    .split(/[,;\n]/)
     .map((token) => normalize(token))
     .map((token) => token.replace(/^\d+(\.\d+)?%\s*/, '').trim()) // leading "2% "
     .filter((token) => token.length > 1);
