@@ -61,6 +61,7 @@ export function ResultsScreen({ route, navigation }: Props) {
         recommendations: historyScan.recommendations,
         scoreFactors: historyScan.scoreFactors,
         ingredientNames: historyScan.matchedIngredientNames,
+        matchConfidence: null,
         unmatchedTerms: historyScan.unmatchedTerms,
         nutritionFacts: historyScan.product.nutritionFacts,
         lowConfidence: historyScan.lowConfidence ?? false,
@@ -76,6 +77,10 @@ export function ResultsScreen({ route, navigation }: Props) {
         recommendations: analysis.recommendations,
         scoreFactors: analysis.scoreFactors,
         ingredientNames: analysis.matchedIngredients.map((m) => m.ingredient.name),
+        matchConfidence: analysis.matchedIngredients.reduce((counts, match) => {
+          counts[match.confidence] += 1;
+          return counts;
+        }, { exact: 0, alias: 0, fuzzy: 0 }),
         unmatchedTerms: analysis.unmatchedTerms,
         nutritionFacts: analysis.product.nutritionFacts,
         lowConfidence: analysis.lowConfidence ?? false,
@@ -183,12 +188,18 @@ export function ResultsScreen({ route, navigation }: Props) {
         </View>
 
         <Text className="text-h1 text-neutral-800 mb-1">{view.productName}</Text>
-        <Text className="text-body-sm text-neutral-500 mb-6">
+        <Text className="text-body-sm text-neutral-500 mb-2">
           {view.ingredientNames.length} ingredient{view.ingredientNames.length === 1 ? '' : 's'} recognized
           {view.unmatchedTerms.length > 0
             ? `, ${view.unmatchedTerms.length} not in our database`
             : ''}
         </Text>
+
+        {view.matchConfidence && (
+          <Text className="text-caption text-neutral-500 mb-5">
+            Match detail: {view.matchConfidence.exact} exact · {view.matchConfidence.alias} alias · {view.matchConfidence.fuzzy} OCR-tolerant
+          </Text>
+        )}
 
         {view.lowConfidence ? (
           <Card variant="outlined" className="items-center py-8 mb-4">
@@ -276,9 +287,26 @@ export function ResultsScreen({ route, navigation }: Props) {
         {view.scoreFactors.length > 0 && (
           <Card variant="outlined" className="mb-4">
             <Text className="text-h3 text-neutral-800 mb-1">{strings.results.whyThisScore}</Text>
-            {view.scoreFactors.map((factor: ScoreFactor, index: number) => (
-              <ScoreFactorRow key={index} factor={factor} />
-            ))}
+            <Text className="text-caption text-neutral-500 mb-2">
+              A simplified information summary, not a medical or regulatory safety rating.
+            </Text>
+            {(['Allergen impact', 'Ingredient quality', 'Nutrition'] as const).map((group) => {
+              const factors = view.scoreFactors.filter((factor: ScoreFactor) => {
+                const label = factor.label.toLowerCase();
+                if (group === 'Allergen impact') return /allergen|cross-reactivity|flavor sourcing|doesn't fit/.test(label);
+                if (group === 'Nutrition') return /sugar|sodium|saturated fat|fiber|protein/.test(label);
+                return !/allergen|cross-reactivity|flavor sourcing|doesn't fit|sugar|sodium|saturated fat|fiber|protein/.test(label);
+              });
+              if (factors.length === 0) return null;
+              return (
+                <View key={group} className="mt-2">
+                  <Text className="text-body-sm font-semibold text-neutral-700 mb-1">{group}</Text>
+                  {factors.map((factor: ScoreFactor, index: number) => (
+                    <ScoreFactorRow key={`${group}-${index}`} factor={factor} />
+                  ))}
+                </View>
+              );
+            })}
           </Card>
         )}
 
