@@ -170,6 +170,12 @@ export function ScanScreen({ navigation }: MainTabScreenProps<'Scan'>) {
           category: lookup.category,
           nutritionFacts: lookup.nutritionFacts,
         });
+      } catch (error) {
+        // The lookup services normally convert failures into networkError results,
+        // but keep the screen recoverable if a future implementation throws.
+        console.warn('[ScanScreen] barcode lookup failed unexpectedly:', error);
+        setBarcodeError(strings.scan.barcodeLookupFailed);
+        setBarcodeState('error');
       } finally {
         barcodeLookupInFlight.current = false;
       }
