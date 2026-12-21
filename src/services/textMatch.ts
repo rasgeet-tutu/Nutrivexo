@@ -97,9 +97,14 @@ export function levenshtein(a: string, b: string): number {
 /** True when two normalized strings are close enough to count as an OCR-typo match. */
 export function isFuzzyMatch(a: string, b: string): boolean {
   if (a === b) return true;
-  const maxLen = Math.max(a.length, b.length);
-  if (maxLen < 4) return false; // too short to safely fuzzy-match
-  const distance = levenshtein(a, b);
-  const threshold = maxLen <= 6 ? 1 : maxLen <= 12 ? 2 : 3;
+  // OCR confuses these glyphs; normalize them only for fuzzy comparison.
+  const canonicalize = (value: string) => value.replace(/0/g, 'o').replace(/[1|]/g, 'l').replace(/5/g, 's');
+  const left = canonicalize(a);
+  const right = canonicalize(b);
+  const maxLen = Math.max(left.length, right.length);
+  if (maxLen < 4) return false;
+  const distance = levenshtein(left, right);
+  // Two edits is a conservative ceiling; longer fuzzy distances create collisions.
+  const threshold = maxLen <= 6 ? 1 : 2;
   return distance <= threshold;
 }
