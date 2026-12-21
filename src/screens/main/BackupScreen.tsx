@@ -72,9 +72,9 @@ export function BackupScreen({ navigation }: Props) {
       <Card variant="outlined" className="mb-4">
         <Text className="text-h3 text-neutral-800 mb-1">Export a backup</Text>
         <Text className="text-body-sm text-neutral-500 mb-4">
-          Creates a text file with your health profile(s) and {savedScanCount} saved scan
+          Creates a backup containing your health profile(s) and {savedScanCount} saved scan
           {savedScanCount === 1 ? '' : 's'}, then opens your device's share sheet so you can save it
-          to email, Drive, iCloud, Files, or anywhere else you like.
+          to email, Drive, iCloud, Files, or another app. Backups may contain sensitive health information; choose a destination you trust.
         </Text>
         <Button label="Export backup" fullWidth onPress={handleExport} disabled={busy} />
       </Card>
