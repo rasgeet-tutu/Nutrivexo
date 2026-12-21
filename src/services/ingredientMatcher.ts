@@ -1,7 +1,7 @@
 import { INGREDIENT_DATABASE } from '../data/ingredients';
 import { COSMETICS_INGREDIENT_DATABASE } from '../data/cosmeticsIngredients';
 import type { Ingredient, MatchedIngredient, ProductDomain } from '../types';
-import { isFuzzyMatch, normalize, tokenizeIngredientList } from './textMatch';
+import { extractPrecautionaryStatements, isFuzzyMatch, normalize, tokenizeIngredientList } from './textMatch';
 
 interface LookupEntry {
   ingredient: Ingredient;
@@ -27,6 +27,7 @@ const LOOKUP_TABLES: Record<ProductDomain, LookupEntry[]> = {
 export interface MatchOutcome {
   matched: MatchedIngredient[];
   unmatchedTerms: string[];
+  precautionaryTerms: string[];
 }
 
 /**
@@ -112,5 +113,5 @@ export function matchIngredients(rawText: string, domain: ProductDomain = 'food'
     }
   }
 
-  return { matched, unmatchedTerms };
+  return { matched, unmatchedTerms, precautionaryTerms: extractPrecautionaryStatements(rawText) };
 }

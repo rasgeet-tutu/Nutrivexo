@@ -12,19 +12,16 @@ interface NutritionRow {
   label: string;
   unit: string;
   get: (scan: SavedScan) => number | undefined;
-  /** Lower is better for all the facts we show here (sugar, sodium, saturated fat, calories). */
-  lowerIsBetter: true;
 }
 
 const NUTRITION_ROWS: NutritionRow[] = [
-  { label: 'Calories', unit: '', get: (s) => s.product.nutritionFacts?.calories, lowerIsBetter: true },
-  { label: 'Sugar', unit: 'g', get: (s) => s.product.nutritionFacts?.sugars, lowerIsBetter: true },
-  { label: 'Sodium', unit: 'mg', get: (s) => s.product.nutritionFacts?.sodium, lowerIsBetter: true },
+  { label: 'Calories', unit: '', get: (s) => s.product.nutritionFacts?.calories },
+  { label: 'Sugar', unit: 'g', get: (s) => s.product.nutritionFacts?.sugars },
+  { label: 'Sodium', unit: 'mg', get: (s) => s.product.nutritionFacts?.sodium },
   {
     label: 'Saturated fat',
     unit: 'g',
     get: (s) => s.product.nutritionFacts?.saturatedFat,
-    lowerIsBetter: true,
   },
 ];
 
@@ -77,7 +74,7 @@ export function CompareScreen({ route, navigation }: Props) {
               <Card key={scan.id} variant="outlined" className="items-center py-5" style={{ width: 150 }}>
                 {scan.score === bestScore && (
                   <View className="mb-1">
-                    <Badge label="Best pick" variant="good" />
+                    <Badge label="Highest score" variant="good" />
                   </View>
                 )}
                 <ScoreRing score={scan.score} size={72} strokeWidth={6} showLabel={false} />
@@ -86,6 +83,9 @@ export function CompareScreen({ route, navigation }: Props) {
                   numberOfLines={2}
                 >
                   {scan.product.name}
+                </Text>
+                <Text className="text-caption text-neutral-500 text-center mt-1" numberOfLines={2}>
+                  {scan.product.nutritionFacts?.servingSize ?? 'Serving basis unavailable'}
                 </Text>
                 {scan.alerts.some((a) => a.tier === 'contains') && (
                   <View className="mt-2">
@@ -98,24 +98,21 @@ export function CompareScreen({ route, navigation }: Props) {
         </ScrollView>
 
         <Card variant="outlined" className="mb-4">
-          <Text className="text-h3 text-neutral-800 mb-3">Nutrition, per serving</Text>
+          <Text className="text-h3 text-neutral-800 mb-3">Nutrition values</Text>
           {NUTRITION_ROWS.map((row) => {
             const values = scans.map((s) => row.get(s));
-            const defined = values.filter((v): v is number => v !== undefined);
-            const best = defined.length > 0 ? Math.min(...defined) : undefined;
             return (
               <View key={row.label} className="py-2 border-b border-neutral-100 last:border-b-0">
                 <Text className="text-caption text-neutral-500 mb-1.5">{row.label}</Text>
                 <View className="flex-row" style={{ gap: 12 }}>
                   {scans.map((scan, index) => {
                     const value = values[index];
-                    const isBest = value !== undefined && best !== undefined && value === best && defined.length > 1;
                     return (
                       <Text
                         key={scan.id}
                         className={[
                           'text-body-sm flex-1',
-                          isBest ? 'text-score-good font-semibold' : 'text-neutral-700',
+                          'text-neutral-700',
                         ].join(' ')}
                       >
                         {value !== undefined ? `${value}${row.unit}` : '—'}
@@ -150,7 +147,7 @@ export function CompareScreen({ route, navigation }: Props) {
         )}
 
         <Text className="text-caption text-neutral-400 text-center mt-2">
-          Lower sugar, sodium, and saturated fat are highlighted as better where products differ.
+          Values follow each product's available label basis. Check serving sizes before comparing.
         </Text>
       </ScrollView>
     </SafeAreaView>

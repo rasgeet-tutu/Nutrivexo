@@ -24,23 +24,46 @@ export function extractIngredientsSection(rawText: string): string {
 }
 
 /**
- * Splits raw ingredient-label text into candidate tokens. Handles the two
- * common label shapes: comma-separated lists, and lists with nested
- * parenthetical sub-ingredients (e.g. "Enriched flour (wheat flour, niacin)").
+ * Prefixes used for precautionary cross-contact wording on product labels.
+ * Keep this shared by extraction and ingredient-list removal.
+ */
+const PRECAUTIONARY_PREFIX = /\b(?:may contain(?: traces of)?|may be present|(?:made|manufactured|produced|processed|packed) in a facility that also (?:processes|handles)|(?:processed|made|manufactured|produced) on shared equipment(?: with)?|made on equipment that also processes)\s+/gi;
+export function extractPrecautionaryStatements(rawText: string): string[] {
+  const statements: string[] = [];
+  let match: RegExpExecArray | null;
+  const pattern = new RegExp(PRECAUTIONARY_PREFIX.source + '([^.;\\n]+)', 'gi');
+  while ((match = pattern.exec(rawText)) !== null) {
+    const value = normalize(match[1]);
+    if (value) statements.push(value);
+  }
+  // Some labels put the allergen first: "Milk may be present".
+  const reversePattern = /(?:^|[,;])\s*([^,;.\n]+?)\s+may be present\b/gim;
+  while ((match = reversePattern.exec(rawText)) !== null) {
+    const value = normalize(match[1]);
+    if (value) statements.push(value);
+  }
+  return Array.from(new Set(statements));
+}
+
+
+/**
+ * Splits raw ingredient-label text into candidate tokens. Handles comma-separated
+ * lists and nested parenthetical sub-ingredients.
  */
 export function tokenizeIngredientList(rawText: string): string[] {
   const ingredientsOnly = extractIngredientsSection(rawText);
-  const withoutHeader = ingredientsOnly.replace(/ingredients\s*:?/i, '');
+  const withoutPrecautionary = ingredientsOnly
+    .replace(new RegExp(PRECAUTIONARY_PREFIX.source + '[^.;\\n]+', 'gi'), ' ')
+    .replace(/(?:^|[,;])\s*[^,;.\n]+?\s+may be present\b/gim, ' ');
+  const withoutHeader = withoutPrecautionary.replace(/ingredients\s*:?/i, '');
   const flattened = withoutHeader.replace(/[()]/g, ',');
   const tokens = flattened
-    .split(/[,;\n]|\bcontains\b/i)
+    .split(/[,;\n]/)
     .map((token) => normalize(token))
-    .map((token) => token.replace(/^\d+(\.\d+)?%\s*/, '').trim()) // leading "2% "
+    .map((token) => token.replace(/^\d+(\.\d+)?%\s*/, '').trim())
     .filter((token) => token.length > 1);
-
   return Array.from(new Set(tokens));
 }
-
 /** Classic Levenshtein edit distance, used for small OCR-typo tolerance. */
 export function levenshtein(a: string, b: string): number {
   if (a === b) return 0;
