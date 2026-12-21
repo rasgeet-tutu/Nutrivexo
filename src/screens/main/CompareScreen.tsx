@@ -74,7 +74,7 @@ export function CompareScreen({ route, navigation }: Props) {
               <Card key={scan.id} variant="outlined" className="items-center py-5" style={{ width: 150 }}>
                 {scan.score === bestScore && (
                   <View className="mb-1">
-                    <Badge label="Best pick" variant="good" />
+                    <Badge label="Highest score" variant="good" />
                   </View>
                 )}
                 <ScoreRing score={scan.score} size={72} strokeWidth={6} showLabel={false} />
