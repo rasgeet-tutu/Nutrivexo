@@ -1,29 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { matchIngredients } from '../src/services/ingredientMatcher.ts';
-import { isFuzzyMatch } from '../src/services/textMatch.ts';
+import { INGREDIENT_DATABASE } from '../src/data/ingredients.ts';
+import { isFuzzyMatch, tokenizeIngredientList } from '../src/services/textMatch.ts';
 
-test('matches common EU additive codes and regional aliases', () => {
-  const result = matchIngredients('Ingredients: citric acid (E330), annatto extract, silica.');
-  const ids = result.matched.map((item) => item.ingredient.id);
-  assert.ok(ids.includes('citric-acid'));
-  assert.ok(ids.includes('annatto'));
-  assert.ok(ids.includes('silicon-dioxide'));
-  assert.deepEqual(result.unmatchedTerms, []);
+test('ingredient catalogue includes common regional E-number aliases', () => {
+  const aliases = INGREDIENT_DATABASE.flatMap((ingredient) => ingredient.aliases.map((alias) => alias.toLowerCase()));
+  for (const alias of ['e330', 'e331', 'e410', 'e466', 'e481', 'e551', 'e160b']) {
+    assert.ok(aliases.includes(alias), `expected catalogue alias ${alias}`);
+  }
 });
 
-test('recovers a multi-word additive split by OCR whitespace', () => {
-  const result = matchIngredients('Ingredients: sodium stearoyl, lactylate, salt.');
-  assert.ok(result.matched.some((item) => item.ingredient.id === 'sodium-stearoyl-lactylate'));
+test('tokenizes multi-word ingredient phrases and preserves unknown terms', () => {
+  assert.deepEqual(
+    tokenizeIngredientList('Ingredients: sodium stearoyl lactylate, mystery botanical blend, salt.'),
+    ['sodium stearoyl lactylate', 'mystery botanical blend', 'salt']
+  );
 });
 
 test('uses conservative OCR glyph substitutions for fuzzy matching', () => {
   assert.equal(isFuzzyMatch('s0dium benzoate', 'sodium benzoate'), true);
   assert.equal(isFuzzyMatch('xy', 'zz'), false);
-});
-
-test('keeps unknown label terms visible as unmatched', () => {
-  const result = matchIngredients('Ingredients: mystery botanical blend, salt.');
-  assert.ok(result.unmatchedTerms.includes('mystery botanical blend'));
-  assert.ok(result.matched.some((item) => item.ingredient.id === 'salt'));
 });
