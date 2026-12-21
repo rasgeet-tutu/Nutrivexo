@@ -23,9 +23,8 @@ export interface OffLookupResult {
 }
 
 interface OffNutriments {
-  // Open Food Facts stores nutriments per-100g and, when the manufacturer's per-serving
-  // values were entered, per-serving too. We prefer per-serving (matches how Nutrivexo's
-  // own OCR-parsed NutritionFacts are scoped) and fall back to per-100g.
+  // Open Food Facts stores nutriments per-100g and, when supplied, per-serving values.
+  // Mapping selects one basis consistently rather than mixing them field by field.
   'energy-kcal_serving'?: number;
   'energy-kcal_100g'?: number;
   fat_serving?: number;
@@ -100,7 +99,7 @@ function mapNutriments(nutriments: OffNutriments | undefined, servingSize?: stri
   const select = (serving: number | undefined, per100g: number | undefined) =>
     pick(serving, per100g, useServingValues);
   const facts: NutritionFacts = {
-    servingSize: servingSize?.trim() || (useServingValues ? 'Per serving' : 'Per 100 g'),
+    servingSize: useServingValues ? (servingSize?.trim() || 'Per serving') : 'Per 100 g',
     calories: select(nutriments['energy-kcal_serving'], nutriments['energy-kcal_100g']),
     totalFat: select(nutriments.fat_serving, nutriments.fat_100g),
     saturatedFat: select(nutriments['saturated-fat_serving'], nutriments['saturated-fat_100g']),
