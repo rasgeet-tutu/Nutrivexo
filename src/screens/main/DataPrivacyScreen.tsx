@@ -12,22 +12,22 @@ const dataPoints = [
   {
     icon: 'body-outline' as const,
     title: 'Health profile(s)',
-    body: 'Allergies, conditions, dietary patterns, and goals you chose during setup — one profile per household member, if you’ve added more than one.',
+    body: 'Allergies, health considerations, dietary patterns, and goals you chose — including household profiles. Stored locally using AsyncStorage, without app-level encryption.',
   },
   {
     icon: 'time-outline' as const,
     title: 'Scan history',
-    body: 'Every product you’ve saved: its ingredients, score, and any alerts shown.',
+    body: 'Products you save, including recognized ingredients, scores, and alerts. Stored locally on this device.',
   },
   {
     icon: 'camera-outline' as const,
     title: 'Label photos',
-    body: 'Processed on-device to read text, then discarded — photos are never saved or uploaded.',
+    body: 'Text recognition runs on-device. Captured photos are not uploaded by Nutrivexo or included in saved scan history; temporary camera files may remain in the app cache until the operating system clears them.',
   },
   {
     icon: 'barcode-outline' as const,
     title: 'Barcode lookups',
-    body: 'Scanning a barcode sends only that number to Open Food Facts (or, in Cosmetics mode, Open Beauty Facts) — independent open databases — to fetch the product’s name and ingredients. Nothing else about you is sent.',
+    body: 'The barcode is sent to Open Food Facts (food) or Open Beauty Facts (cosmetics) to retrieve public product information. The services and network providers may also receive standard connection information, such as your IP address.',
   },
 ];
 
