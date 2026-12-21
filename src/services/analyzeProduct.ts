@@ -1,9 +1,11 @@
 import { generateId } from './id';
 import { matchIngredients } from './ingredientMatcher';
+import { normalize } from './textMatch';
 import { parseNutritionFacts } from './nutritionParser';
 import { analyzeScan } from './scoring';
 import type {
   AnalysisResult,
+  AllergenAlert,
   NutritionFacts,
   OnboardingHealthProfileDraft,
   Product,
@@ -62,13 +64,13 @@ export function analyzeProduct(input: AnalyzeProductInput): AnalysisResult {
     category,
   } = input;
 
-  const { matched, unmatchedTerms } = matchIngredients(rawText, domain);
+  const { matched, unmatchedTerms, precautionaryTerms } = matchIngredients(rawText, domain);
   // Cosmetics labels don't carry nutrition facts — skip the OCR nutrition-line
   // parser entirely rather than risk a false-positive match on stray numbers.
   const nutritionFacts =
     domain === 'cosmetics' ? undefined : input.nutritionFacts ?? parseNutritionFacts(rawText);
 
-  const { score, scoreLevel, scoreFactors, alerts, recommendations } = analyzeScan({
+  const { score, scoreLevel, scoreFactors, alerts: scoredAlerts, recommendations } = analyzeScan({
     matchedIngredients: matched,
     nutritionFacts,
     healthProfile,
@@ -76,6 +78,33 @@ export function analyzeProduct(input: AnalyzeProductInput): AnalysisResult {
     region,
   });
 
+  // Precautionary cross-contact wording is not proof that an allergen is an ingredient.
+  const precautionaryAliases: Record<string, string[]> = {
+    peanuts: ['peanut'],
+    'tree nuts': ['almond', 'cashew', 'walnut', 'hazelnut', 'pistachio', 'pecan'],
+    milk: ['dairy'],
+    eggs: ['egg'],
+    soy: ['soya', 'soybean'],
+    shellfish: ['crustacean', 'mollusc'],
+    'cereals containing gluten': ['wheat', 'barley', 'rye', 'gluten'],
+    soybeans: ['soy', 'soya'],
+    crustaceans: ['shrimp', 'prawn', 'crab', 'lobster'],
+    molluscs: ['clam', 'mussel', 'oyster', 'squid'],
+  };
+  const precautionaryAlerts: AllergenAlert[] = healthProfile.allergies
+    .filter((allergen) => {
+      const key = normalize(allergen);
+      const terms = [key, ...(precautionaryAliases[key] ?? [])];
+      return precautionaryTerms.some((statement) => terms.some((term) => statement.includes(term)));
+    })
+    .filter((allergen) => !mutedAmbiguousAllergens?.includes(allergen))
+    .map((allergen) => ({
+      tier: 'may_contain',
+      allergen,
+      ingredientName: 'Precautionary label statement',
+      message: 'The label includes a precautionary cross-contact statement mentioning ' + allergen.toLowerCase() + '. This is not confirmation that it is an ingredient. Check the packaging and contact the manufacturer if you need clarification.',
+    }));
+  const alerts = [...scoredAlerts, ...precautionaryAlerts];
   const totalTerms = matched.length + unmatchedTerms.length;
   const lowConfidence =
     matched.length === 0 ||
