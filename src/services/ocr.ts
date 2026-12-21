@@ -31,6 +31,15 @@ export function isOcrAvailable(): boolean {
   return textRecognitionModule !== null && typeof textRecognitionModule.recognize === 'function';
 }
 
+/** Normalize the native module's supported response shapes for predictable callers. */
+export function extractRecognizedText(result: unknown): string {
+  if (typeof result === 'string') return result;
+  if (result && typeof result === 'object' && 'text' in result && typeof result.text === 'string') {
+    return result.text;
+  }
+  return '';
+}
+
 /**
  * Runs on-device text recognition on a captured photo and returns the raw
  * recognized text (label line breaks preserved where possible).
@@ -43,9 +52,7 @@ export async function recognizeTextFromImage(imageUri: string): Promise<string> 
   }
   try {
     const result = await textRecognitionModule.recognize(imageUri);
-    if (typeof result === 'string') return result;
-    if (result && typeof result.text === 'string') return result.text;
-    return '';
+    return extractRecognizedText(result);
   } catch (error) {
     if (error instanceof Error) throw error;
     throw new Error('Text recognition failed.');
