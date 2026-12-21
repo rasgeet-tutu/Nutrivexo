@@ -96,7 +96,10 @@ export function analyzeProduct(input: AnalyzeProductInput): AnalysisResult {
     .filter((allergen) => {
       const key = normalize(allergen);
       const terms = [key, ...(precautionaryAliases[key] ?? [])];
-      return precautionaryTerms.some((statement) => terms.some((term) => statement.includes(term)));
+      // Match complete normalized words/phrases only: "egg" must not match "eggplant".
+      return precautionaryTerms.some((statement) =>
+        terms.some((term) => ` ${statement} `.includes(` ${term} `))
+      );
     })
     .map((allergen) => ({
       tier: 'may_contain',
