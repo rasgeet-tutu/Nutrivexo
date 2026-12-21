@@ -51,10 +51,12 @@ export function extractPrecautionaryStatements(rawText: string): string[] {
  */
 export function tokenizeIngredientList(rawText: string): string[] {
   const ingredientsOnly = extractIngredientsSection(rawText);
-  const withoutPrecautionary = ingredientsOnly.replace(
-    /\b(?:may contain(?: traces of)?|may be present|made in a facility that also processes|processed in a facility that also handles)\s+[^.;\n]+/gi,
-    ' '
-  );
+  const withoutPrecautionary = ingredientsOnly
+    .replace(
+      /\\b(?:may contain(?: traces of)?|may be present|made in a facility that also processes|processed in a facility that also handles)\\s+[^.;\\n]+/gi,
+      ' '
+    )
+    .replace(/\\b[^.;\\n]+?\\s+may be present\\b/gi, ' ');
   const withoutHeader = withoutPrecautionary.replace(/ingredients\s*:?/i, '');
   const flattened = withoutHeader.replace(/[()]/g, ',');
   const tokens = flattened
