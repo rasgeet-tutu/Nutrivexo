@@ -752,6 +752,33 @@ export const INGREDIENT_DATABASE: Ingredient[] = [
     concernLevel: 'none',
   },
 
+
+  // ---- Common E-number additives and regional label aliases -------------
+  { id: 'sodium-ascorbate', name: 'Sodium ascorbate', aliases: ['e301'], functionTags: ['preservative', 'antioxidant'], concernLevel: 'none' },
+  { id: 'sodium-erythorbate', name: 'Sodium erythorbate', aliases: ['e316'], functionTags: ['preservative', 'antioxidant'], concernLevel: 'none' },
+  { id: 'sodium-citrate', name: 'Sodium citrate', aliases: ['trisodium citrate', 'e331'], functionTags: ['acidity regulator', 'emulsifier'], concernLevel: 'none' },
+  { id: 'citric-acid', name: 'Citric acid', aliases: ['e330'], functionTags: ['acidity regulator', 'preservative'], concernLevel: 'none' },
+  { id: 'lactic-acid', name: 'Lactic acid', aliases: ['e270'], functionTags: ['acidity regulator'], concernLevel: 'none' },
+  { id: 'malic-acid', name: 'Malic acid', aliases: ['e296'], functionTags: ['acidity regulator'], concernLevel: 'none' },
+  { id: 'phosphoric-acid', name: 'Phosphoric acid', aliases: ['e338', 'orthophosphoric acid'], functionTags: ['acidity regulator'], concernLevel: 'low' },
+  { id: 'potassium-phosphate', name: 'Potassium phosphate', aliases: ['monopotassium phosphate', 'dipotassium phosphate', 'e340'], functionTags: ['stabilizer'], concernLevel: 'low' },
+  { id: 'modified-starch', name: 'Modified starch', aliases: ['modified food starch', 'modified corn starch', 'modified tapioca starch', 'e14xx'], functionTags: ['thickener', 'stabilizer'], concernLevel: 'low' },
+  { id: 'cellulose-gum', name: 'Cellulose gum', aliases: ['carboxymethyl cellulose', 'sodium carboxymethyl cellulose', 'e466'], functionTags: ['thickener', 'stabilizer'], concernLevel: 'low' },
+  { id: 'locust-bean-gum', name: 'Locust bean gum', aliases: ['carob bean gum', 'e410'], functionTags: ['thickener', 'stabilizer'], concernLevel: 'none' },
+  { id: 'gellan-gum', name: 'Gellan gum', aliases: ['e418'], functionTags: ['thickener', 'stabilizer'], concernLevel: 'none' },
+  { id: 'agar', name: 'Agar', aliases: ['agar agar', 'e406'], functionTags: ['thickener', 'gelling agent'], concernLevel: 'none' },
+  { id: 'sodium-stearoyl-lactylate', name: 'Sodium stearoyl lactylate', aliases: ['ssl', 'e481'], functionTags: ['emulsifier', 'dough conditioner'], concernLevel: 'low' },
+  { id: 'calcium-stearoyl-lactylate', name: 'Calcium stearoyl lactylate', aliases: ['e482'], functionTags: ['emulsifier', 'dough conditioner'], concernLevel: 'low' },
+  { id: 'propylene-glycol-alginate', name: 'Propylene glycol alginate', aliases: ['pga', 'e405'], functionTags: ['thickener', 'stabilizer'], concernLevel: 'low' },
+  { id: 'polydextrose', name: 'Polydextrose', aliases: ['e1200'], functionTags: ['bulking agent', 'fiber'], concernLevel: 'low' },
+  { id: 'annatto', name: 'Annatto', aliases: ['annatto extract', 'bixin', 'norbixin', 'e160b'], functionTags: ['color'], concernLevel: 'none' },
+  { id: 'paprika-extract', name: 'Paprika extract', aliases: ['paprika oleoresin', 'e160c'], functionTags: ['color'], concernLevel: 'none' },
+  { id: 'beta-carotene', name: 'Beta-carotene', aliases: ['e160a', 'provitamin a'], functionTags: ['color', 'vitamin'], concernLevel: 'none' },
+  { id: 'quinoline-yellow', name: 'Quinoline yellow', aliases: ['e104'], functionTags: ['artificial color'], concernLevel: 'moderate' },
+  { id: 'ponceau-4r', name: 'Ponceau 4R', aliases: ['cochineal red a', 'e124'], functionTags: ['artificial color'], concernLevel: 'moderate' },
+  { id: 'silicon-dioxide', name: 'Silicon dioxide', aliases: ['silica', 'e551'], functionTags: ['anti-caking agent'], concernLevel: 'none' },
+  { id: 'potassium-chloride', name: 'Potassium chloride', aliases: ['e508'], functionTags: ['mineral', 'salt substitute'], concernLevel: 'none' },
+
   // ---- Caffeine / stimulants ------------------------------------------
   {
     id: 'caffeine',
