@@ -42,7 +42,7 @@ src/
 
 Nutrivexo runs OCR, ingredient matching, and scoring on-device. Barcode lookup is the exception: it sends the barcode number to Open Food Facts to retrieve public product information. Your health profile and scan history remain on the device.
 
-1. **Capture**: point the camera at a label, or switch to "Type it in" and paste/type the ingredient list yourself.
+1. **Capture**: point your camera at a label, scan a barcode, or switch to "Type it in" and enter the ingredient list yourself.
 2. **OCR**: on-device ML Kit text recognition (`@react-native-ml-kit/text-recognition`) reads the photo. This is a native module, so it only works in a [custom dev client](https://docs.expo.dev/develop/development-builds/introduction/) build (`npx expo prebuild` + `expo run:ios` / `expo run:android`, or an EAS build) — **not** in plain Expo Go. If it's unavailable, the app automatically offers manual entry instead, so it's always usable.
 3. **Match**: `src/services/ingredientMatcher.ts` matches recognized text against curated food or cosmetics references (exact, alias, and OCR-typo-tolerant fuzzy matching). Precautionary cross-contact statements are surfaced separately from confirmed ingredients.
 4. **Score**: `src/services/scoring.ts` combines matched ingredients, any nutrition facts it could parse, and your health profile into a 0–100 score, allergen alerts, and recommendations.
