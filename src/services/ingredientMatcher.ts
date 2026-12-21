@@ -101,13 +101,29 @@ export function matchIngredients(rawText: string, domain: ProductDomain = 'food'
   const unmatchedTerms: string[] = [];
   const seenIngredientIds = new Set<string>();
 
-  for (const token of tokens) {
-    const result = matchToken(token, lookupTable);
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index];
+    let result = matchToken(token, lookupTable);
+    let consumedNext = false;
+
+    // OCR sometimes breaks a single multi-word additive into adjacent fragments.
+    // Try the joined phrase only after a single-token miss, and consume the next
+    // token only when the joined phrase matches a known database entry.
+    if (!result && index + 1 < tokens.length) {
+      const joined = `${token} ${tokens[index + 1]}`;
+      const joinedResult = matchToken(joined, lookupTable);
+      if (joinedResult) {
+        result = joinedResult;
+        consumedNext = true;
+      }
+    }
+
     if (result) {
       if (!seenIngredientIds.has(result.ingredient.id)) {
         seenIngredientIds.add(result.ingredient.id);
         matched.push(result);
       }
+      if (consumedNext) index += 1;
     } else {
       unmatchedTerms.push(token);
     }
