@@ -79,6 +79,7 @@ export function analyzeProduct(input: AnalyzeProductInput): AnalysisResult {
   });
 
   // Precautionary cross-contact wording is not proof that an allergen is an ingredient.
+  // Keep these label warnings active even when users mute generic ambiguous-ingredient cautions.
   const precautionaryAliases: Record<string, string[]> = {
     peanuts: ['peanut'],
     'tree nuts': ['almond', 'cashew', 'walnut', 'hazelnut', 'pistachio', 'pecan'],
@@ -97,7 +98,6 @@ export function analyzeProduct(input: AnalyzeProductInput): AnalysisResult {
       const terms = [key, ...(precautionaryAliases[key] ?? [])];
       return precautionaryTerms.some((statement) => terms.some((term) => statement.includes(term)));
     })
-    .filter((allergen) => !mutedAmbiguousAllergens?.includes(allergen))
     .map((allergen) => ({
       tier: 'may_contain',
       allergen,
