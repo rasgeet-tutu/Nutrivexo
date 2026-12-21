@@ -111,7 +111,7 @@ export const strings = {
       dataPrivacy: {
         title: 'Your data',
         body:
-          'Your health profile and scan history are stored securely and used only to personalize your experience. You can view or delete your data anytime in Profile.',
+          'Your health profile and scan history are stored on this device using app storage and used to personalize your experience. Nutrivexo does not add app-level encryption to this stored data. You can review or delete it in Profile.',
       },
       consent:
         'I understand Nutrivexo is not a substitute for professional medical advice, and I consent to storing my health profile data as described.',
@@ -207,10 +207,10 @@ export const strings = {
   dataPrivacy: {
     title: 'Data & privacy',
     intro:
-      'Nutrivexo runs almost entirely on your device. Camera and manual scans are analyzed fully locally — nothing about them is sent anywhere. The one exception is barcode lookup: scanning a barcode sends that barcode number (nothing else about you) to Open Food Facts, an independent open database, to fetch the product’s name and ingredients. Your health profile and scan history always stay on this phone unless you delete the app.',
+      'Nutrivexo analyzes camera-recognized text and manually entered ingredients on your device; it does not send label photos or typed ingredient text to a Nutrivexo server. Barcode lookup sends the barcode to Open Food Facts (food) or Open Beauty Facts (cosmetics). Those services and the network providers involved may also receive standard connection information, such as your IP address. Your health profile and scan history are stored locally with AsyncStorage, without app-level encryption. If you export a backup, it contains profile and scan-history data and is shared through your device’s share sheet; the destination you choose may store it outside this device.',
     storedHeading: 'What’s stored on this device',
     deleteHeading: 'Delete your data',
-    deleteBody: 'Permanently erase your health profile and scan history from this device.',
+    deleteBody: 'Clear your health profiles, household profiles, saved scans, and app settings from this device. This does not delete any backup you previously exported or copies shared to other apps.',
     deleteButton: 'Delete all my data',
   },
 
