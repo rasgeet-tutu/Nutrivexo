@@ -35,6 +35,12 @@ export function extractPrecautionaryStatements(rawText: string): string[] {
     const value = normalize(match[1]);
     if (value) statements.push(value);
   }
+  // Some labels put the allergen first: "Milk may be present".
+  const reversePattern = /\\b([^.;\\n]+?)\\s+may be present\\b/gi;
+  while ((match = reversePattern.exec(rawText)) !== null) {
+    const value = normalize(match[1]);
+    if (value) statements.push(value);
+  }
   return Array.from(new Set(statements));
 }
 
