@@ -24,6 +24,21 @@ export function extractIngredientsSection(rawText: string): string {
 }
 
 /**
+ * Extracts precautionary cross-contact statements separately from the ingredient
+ * list. These must never be treated as confirmed ingredients.
+ */
+export function extractPrecautionaryStatements(rawText: string): string[] {
+  const statements: string[] = [];
+  const pattern = /\\b(?:may contain(?: traces of)?|may be present|made in a facility that also processes|processed in a facility that also handles)\\s+([^.;\\n]+)/gi;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(rawText)) !== null) {
+    const value = normalize(match[1]);
+    if (value) statements.push(value);
+  }
+  return Array.from(new Set(statements));
+}
+
+/**
  * Splits raw ingredient-label text into candidate tokens. Handles the two
  * common label shapes: comma-separated lists, and lists with nested
  * parenthetical sub-ingredients (e.g. "Enriched flour (wheat flour, niacin)").
