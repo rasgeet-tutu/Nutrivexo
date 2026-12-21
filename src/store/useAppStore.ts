@@ -230,6 +230,10 @@ export const useAppStore = create<AppState>()(
         // a previously-scheduled weekly digest armed even though the Settings toggle now shows off.
         cancelWeeklyDigest().catch(() => {});
         set({
+          hasCompletedOnboarding: false,
+          disclaimerAccepted: false,
+          cameraPermissionGranted: false,
+          notificationsPermissionGranted: false,
           savedScans: [],
           healthProfileDraft: defaultHealthProfileDraft,
           settings: defaultSettings,
