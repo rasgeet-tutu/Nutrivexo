@@ -241,6 +241,9 @@ function buildNutritionFactors(
   region: Region = 'US'
 ): ScoreFactor[] {
   if (!facts) return [];
+  // These thresholds are defined per serving. Do not apply them to Open Food Facts
+  // values that are explicitly supplied per 100 g; show those values without scoring.
+  if (/^per\s*100\s*g$/i.test(facts.servingSize?.trim() ?? '')) return [];
   const factors: ScoreFactor[] = [];
   const wantsLessSugar = goals.includes('Reduce added sugar');
   const wantsLessSodium = goals.includes('Lower sodium');
