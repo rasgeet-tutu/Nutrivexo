@@ -24,15 +24,10 @@ export function extractIngredientsSection(rawText: string): string {
 }
 
 /**
- * Extracts precautionary cross-contact statements separately from the ingredient
- * list. These must never be treated as confirmed ingredients.
+ * Prefixes used for precautionary cross-contact wording on product labels.
+ * Keep this shared by extraction and ingredient-list removal.
  */
-const PRECAUTIONARY_PREFIX = /\b(?:may contain(?: traces of)?|may be present|(?:made|manufactured|produced) in a facility that also (?:processes|handles)|(?:processed|made|manufactured|produced) on shared equipment(?: with)?|made on equipment that also processes)\s+/gi;
-
-/**
- * Extracts precautionary cross-contact statements separately from the ingredient
- * list. These must never be treated as confirmed ingredients.
- */
+const PRECAUTIONARY_PREFIX = /\b(?:may contain(?: traces of)?|may be present|(?:made|manufactured|produced|processed|packed) in a facility that also (?:processes|handles)|(?:processed|made|manufactured|produced) on shared equipment(?: with)?|made on equipment that also processes)\s+/gi;
 export function extractPrecautionaryStatements(rawText: string): string[] {
   const statements: string[] = [];
   let match: RegExpExecArray | null;
@@ -52,14 +47,8 @@ export function extractPrecautionaryStatements(rawText: string): string[] {
 
 
 /**
- * Splits raw ingredient-label text into candidate tokens. Handles the two
- * common label shapes: comma-separated lists, and lists with nested
- * parenthetical sub-ingredients (e.g. "Enriched flour (wheat flour, niacin)").
- */
-/**
- * Splits raw ingredient-label text into candidate tokens. Handles the two
- * common label shapes: comma-separated lists, and lists with nested
- * parenthetical sub-ingredients (e.g. "Enriched flour (wheat flour, niacin)").
+ * Splits raw ingredient-label text into candidate tokens. Handles comma-separated
+ * lists and nested parenthetical sub-ingredients.
  */
 export function tokenizeIngredientList(rawText: string): string[] {
   const ingredientsOnly = extractIngredientsSection(rawText);
