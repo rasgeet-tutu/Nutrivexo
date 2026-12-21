@@ -84,6 +84,9 @@ export function CompareScreen({ route, navigation }: Props) {
                 >
                   {scan.product.name}
                 </Text>
+                <Text className="text-caption text-neutral-500 text-center mt-1" numberOfLines={2}>
+                  {scan.product.nutritionFacts?.servingSize ?? 'Serving basis unavailable'}
+                </Text>
                 {scan.alerts.some((a) => a.tier === 'contains') && (
                   <View className="mt-2">
                     <Badge label="Allergen" variant="alert" />
