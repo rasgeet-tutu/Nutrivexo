@@ -17,7 +17,7 @@ interface NutritionRow {
 const NUTRITION_ROWS: NutritionRow[] = [
   { label: 'Calories', unit: '', get: (s) => s.product.nutritionFacts?.calories },
   { label: 'Sugar', unit: 'g', get: (s) => s.product.nutritionFacts?.sugars },
-  { label: 'Sodium', unit: 'mg', get: (s) => s.product.nutritionFacts?.sodium, lowerIsBetter: true },
+  { label: 'Sodium', unit: 'mg', get: (s) => s.product.nutritionFacts?.sodium },
   {
     label: 'Saturated fat',
     unit: 'g',
