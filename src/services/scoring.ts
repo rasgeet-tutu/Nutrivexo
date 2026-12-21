@@ -31,9 +31,9 @@ const DIETARY_PATTERN_TO_FLAG: Record<string, DietaryFlag> = {
 
 const CONCERN_PENALTY: Record<ConcernLevel, number> = {
   none: 0,
-  low: -3,
-  moderate: -8,
-  high: -18,
+  low: -2,
+  moderate: -5,
+  high: -12,
 };
 
 const POSITIVE_TAGS = new Set(['whole grain', 'fiber', 'legume', 'prebiotic', 'omega-3']);
@@ -362,7 +362,8 @@ function buildIngredientFactors(
             : `${items.length} lower-concern ingredient${items.length > 1 ? 's' : ''}`,
       detail: `${names.join(', ')}${suffix}`,
       impact: 'negative',
-      points: CONCERN_PENALTY[level] * items.length,
+      // Cap each concern tier while retaining the full ingredient count in the explanation.
+      points: Math.max(-24, CONCERN_PENALTY[level] * items.length),
     });
   });
 
@@ -439,7 +440,8 @@ function buildAllergyScoreFactors(alerts: AllergenAlert[]): ScoreFactor[] {
       label: 'Contains a flagged allergen',
       detail: `${containsCount} ingredient${containsCount > 1 ? 's' : ''} match an allergy on your profile.`,
       impact: 'negative',
-      points: -25 * containsCount,
+      // Alerts remain prominent; capped arithmetic avoids repeated sources dominating the score.
+      points: -Math.min(40, 20 * containsCount),
     });
   }
   if (crossCount > 0) {
@@ -447,7 +449,7 @@ function buildAllergyScoreFactors(alerts: AllergenAlert[]): ScoreFactor[] {
       label: 'Possible cross-reactivity',
       detail: `${crossCount} ingredient${crossCount > 1 ? 's are' : ' is'} sometimes cross-reactive with an allergy on your profile.`,
       impact: 'negative',
-      points: -8 * crossCount,
+      points: -Math.min(16, 6 * crossCount),
     });
   }
   if (mayContainCount > 0) {
@@ -463,7 +465,7 @@ function buildAllergyScoreFactors(alerts: AllergenAlert[]): ScoreFactor[] {
       label: "Doesn't fit your diet",
       detail: `${dietaryConflictCount} ingredient${dietaryConflictCount > 1 ? 's' : ''} conflict with a dietary pattern on your profile.`,
       impact: 'negative',
-      points: -10 * dietaryConflictCount,
+      points: -Math.min(20, 6 * dietaryConflictCount),
     });
   }
   return factors;
