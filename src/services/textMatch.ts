@@ -36,7 +36,7 @@ export function extractPrecautionaryStatements(rawText: string): string[] {
     if (value) statements.push(value);
   }
   // Some labels put the allergen first: "Milk may be present".
-  const reversePattern = /\\b([^.;\\n]+?)\\s+may be present\\b/gi;
+  const reversePattern = /(?:^|[,;])\\s*([^,;.\\n]+?)\\s+may be present\\b/gim;
   while ((match = reversePattern.exec(rawText)) !== null) {
     const value = normalize(match[1]);
     if (value) statements.push(value);
@@ -56,7 +56,7 @@ export function tokenizeIngredientList(rawText: string): string[] {
       /\\b(?:may contain(?: traces of)?|may be present|made in a facility that also processes|processed in a facility that also handles)\\s+[^.;\\n]+/gi,
       ' '
     )
-    .replace(/\\b[^.;\\n]+?\\s+may be present\\b/gi, ' ');
+    .replace(/(?:^|[,;])\\s*[^,;.\\n]+?\\s+may be present\\b/gim, ' ');
   const withoutHeader = withoutPrecautionary.replace(/ingredients\s*:?/i, '');
   const flattened = withoutHeader.replace(/[()]/g, ',');
   const tokens = flattened
