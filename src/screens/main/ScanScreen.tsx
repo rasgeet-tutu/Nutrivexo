@@ -111,9 +111,11 @@ export function ScanScreen({ navigation }: MainTabScreenProps<'Scan'>) {
     if (!cameraRef.current) return;
     setCameraState('capturing');
     setCameraError(null);
+    let photoCaptured = false;
     try {
       const photo = await cameraRef.current.takePictureAsync({ quality: 0.7 });
       if (!photo?.uri) throw new Error('No photo captured.');
+      photoCaptured = true;
       setCameraState('processing');
       const text = await recognizeTextFromImage(photo.uri);
       runAnalysis(text);
@@ -122,7 +124,9 @@ export function ScanScreen({ navigation }: MainTabScreenProps<'Scan'>) {
       setCameraError(
         error instanceof Error && error.name === 'OcrUnavailableError'
           ? strings.scan.ocrUnavailable
-          : strings.scan.ocrFailed
+          : photoCaptured
+            ? strings.scan.ocrFailed
+            : strings.scan.captureFailed
       );
     }
   };

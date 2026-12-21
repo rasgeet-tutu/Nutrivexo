@@ -79,7 +79,6 @@ export const strings = {
           'Reduce added sugar',
           'Lower sodium',
           'More whole foods',
-          'Manage weight',
           'Support heart health',
           'Support gut health',
         ],
@@ -151,6 +150,8 @@ export const strings = {
       'On-device text recognition isn’t available in this build. Try typing the ingredients instead.',
     ocrFailed:
       'We had trouble reading that photo. Try again with better lighting, or type the ingredients instead.',
+    captureFailed:
+      'We couldn’t capture a photo. Check camera access and try again, or type the ingredients instead.',
     noTextFound: 'We couldn’t find any ingredient text. Try again or type it in manually.',
     tryAgain: 'Try again',
     typeInstead: 'Type instead',
