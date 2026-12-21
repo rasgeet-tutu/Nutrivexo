@@ -95,7 +95,7 @@ export function CompareScreen({ route, navigation }: Props) {
         </ScrollView>
 
         <Card variant="outlined" className="mb-4">
-          <Text className="text-h3 text-neutral-800 mb-3">Nutrition, per serving</Text>
+          <Text className="text-h3 text-neutral-800 mb-3">Nutrition values</Text>
           {NUTRITION_ROWS.map((row) => {
             const values = scans.map((s) => row.get(s));
             return (
@@ -144,7 +144,7 @@ export function CompareScreen({ route, navigation }: Props) {
         )}
 
         <Text className="text-caption text-neutral-400 text-center mt-2">
-          Nutrition values are shown for comparison only; needs and serving sizes vary.
+          Values follow each product's available label basis. Check serving sizes before comparing.
         </Text>
       </ScrollView>
     </SafeAreaView>
