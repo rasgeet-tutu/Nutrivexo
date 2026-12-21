@@ -7,7 +7,7 @@ const REQUEST_TIMEOUT_MS = 15000;
 
 // Open Food Facts asks integrators to identify their app in the User-Agent so they can
 // reach out about API changes/abuse rather than silently rate-limiting us.
-const USER_AGENT = 'Nutrivexo/1.0 (Android; +https://github.com/Gopik11/nutrivexo)';
+const USER_AGENT = 'Nutrivexo/1.0 (Android; +https://github.com/rasgeet-tutu/Nutrivexo)';
 
 export interface OffLookupResult {
   found: boolean;
