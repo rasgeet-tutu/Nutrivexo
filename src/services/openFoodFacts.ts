@@ -65,8 +65,18 @@ interface OffResponse {
   product?: OffProduct;
 }
 
-function pick(serving: number | undefined, per100g: number | undefined): number | undefined {
-  return serving ?? per100g;
+function hasServingValues(nutriments: OffNutriments): boolean {
+  return Object.entries(nutriments).some(
+    ([key, value]) => key.endsWith('_serving') && typeof value === 'number'
+  );
+}
+
+function pick(
+  serving: number | undefined,
+  per100g: number | undefined,
+  useServingValues: boolean
+): number | undefined {
+  return useServingValues ? serving : per100g;
 }
 
 /**
@@ -74,33 +84,34 @@ function pick(serving: number | undefined, per100g: number | undefined): number 
  * NutritionFacts.sodium). If only "salt" is available (also grams), sodium is
  * roughly 40% of salt by weight (salt = NaCl; Na is ~39.3% of NaCl's mass).
  */
-function resolveSodiumMg(nutriments: OffNutriments | undefined): number | undefined {
+function resolveSodiumMg(nutriments: OffNutriments | undefined, useServingValues: boolean): number | undefined {
   if (!nutriments) return undefined;
-  const sodiumG = pick(nutriments.sodium_serving, nutriments.sodium_100g);
+  const sodiumG = pick(nutriments.sodium_serving, nutriments.sodium_100g, useServingValues);
   if (sodiumG !== undefined) return Math.round(sodiumG * 1000);
-  const saltG = pick(nutriments.salt_serving, nutriments.salt_100g);
+  const saltG = pick(nutriments.salt_serving, nutriments.salt_100g, useServingValues);
   if (saltG !== undefined) return Math.round(saltG * 1000 * 0.4);
   return undefined;
 }
 
-function mapNutriments(nutriments: OffNutriments | undefined): NutritionFacts | undefined {
+function mapNutriments(nutriments: OffNutriments | undefined, servingSize?: string): NutritionFacts | undefined {
   if (!nutriments) return undefined;
-
+  // Keep all mapped fields on one basis; mixing per-serving and per-100g values is misleading.
+  const useServingValues = hasServingValues(nutriments);
+  const select = (serving: number | undefined, per100g: number | undefined) =>
+    pick(serving, per100g, useServingValues);
   const facts: NutritionFacts = {
-    calories: pick(nutriments['energy-kcal_serving'], nutriments['energy-kcal_100g']),
-    totalFat: pick(nutriments.fat_serving, nutriments.fat_100g),
-    saturatedFat: pick(nutriments['saturated-fat_serving'], nutriments['saturated-fat_100g']),
-    sodium: resolveSodiumMg(nutriments),
-    totalCarbohydrates: pick(nutriments.carbohydrates_serving, nutriments.carbohydrates_100g),
-    sugars: pick(nutriments.sugars_serving, nutriments.sugars_100g),
-    addedSugars: pick(nutriments['added-sugars_serving'], nutriments['added-sugars_100g']),
-    protein: pick(nutriments.proteins_serving, nutriments.proteins_100g),
-    fiber: pick(nutriments.fiber_serving, nutriments.fiber_100g),
+    servingSize: servingSize?.trim() || (useServingValues ? 'Per serving' : 'Per 100 g'),
+    calories: select(nutriments['energy-kcal_serving'], nutriments['energy-kcal_100g']),
+    totalFat: select(nutriments.fat_serving, nutriments.fat_100g),
+    saturatedFat: select(nutriments['saturated-fat_serving'], nutriments['saturated-fat_100g']),
+    sodium: resolveSodiumMg(nutriments, useServingValues),
+    totalCarbohydrates: select(nutriments.carbohydrates_serving, nutriments.carbohydrates_100g),
+    sugars: select(nutriments.sugars_serving, nutriments.sugars_100g),
+    addedSugars: select(nutriments['added-sugars_serving'], nutriments['added-sugars_100g']),
+    protein: select(nutriments.proteins_serving, nutriments.proteins_100g),
+    fiber: select(nutriments.fiber_serving, nutriments.fiber_100g),
   };
-
-  // If every field came back undefined, treat it as "no nutrition data" rather than an
-  // object full of undefineds — keeps downstream low-confidence detection meaningful.
-  const hasAnyValue = Object.values(facts).some((value) => value !== undefined);
+  const hasAnyValue = Object.entries(facts).some(([key, value]) => key !== 'servingSize' && value !== undefined);
   return hasAnyValue ? facts : undefined;
 }
 
@@ -212,7 +223,7 @@ export async function lookupProductByBarcode(barcode: string): Promise<OffLookup
       brand: product.brands?.split(',')[0]?.trim() || undefined,
       category: product.categories?.split(',')[0]?.trim() || undefined,
       ingredientsText: (product.ingredients_text_en || product.ingredients_text)?.trim() || undefined,
-      nutritionFacts: mapNutriments(product.nutriments),
+      nutritionFacts: mapNutriments(product.nutriments, product.serving_size),
     };
   } catch (error) {
     // Timeout (AbortError), offline, DNS failure, malformed JSON, etc — all surfaced the
